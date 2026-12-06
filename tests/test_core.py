@@ -1,12 +1,13 @@
 import asyncio
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
 
 from wechat_service.api import create_app
-from wechat_service.config import Config
+from wechat_service.config import Config, _systemd_credential
 from wechat_service.ilink import Binding, ILink, ProtocolError
 from wechat_service.service import Service
 from wechat_service.store import Store
@@ -25,6 +26,23 @@ def private_file(path: Path, text: str):
     path.write_text(text, encoding="utf-8")
     path.chmod(0o600)
     return path
+
+
+def test_systemd_credentials_require_root_owned_protected_container(tmp_path, monkeypatch):
+    class CredentialDirectory(type(tmp_path)):
+        def resolve(self):
+            return self
+
+        def stat(self):
+            return SimpleNamespace(st_uid=0, st_mode=0o550)
+
+    directory = CredentialDirectory(tmp_path)
+    monkeypatch.setenv("CREDENTIALS_DIRECTORY", str(directory))
+    monkeypatch.setattr("wechat_service.config.Path", lambda _: directory)
+    assert _systemd_credential(directory / "key", SimpleNamespace(st_uid=0, st_mode=0o440))
+    assert not _systemd_credential(directory / "key", SimpleNamespace(st_uid=1, st_mode=0o440))
+    assert not _systemd_credential(directory / "key", SimpleNamespace(st_uid=0, st_mode=0o444))
+    assert not _systemd_credential(directory / "outside" / "key", SimpleNamespace(st_uid=0, st_mode=0o440))
 
 
 def test_mock_ilink_pin_persistence_and_bearer(tmp_path):

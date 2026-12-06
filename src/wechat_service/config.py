@@ -1,4 +1,5 @@
 import os
+import stat
 import tomllib
 from pathlib import Path
 from typing import Literal
@@ -12,9 +13,22 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+def _systemd_credential(path: Path, info: os.stat_result) -> bool:
+    directory = os.environ.get("CREDENTIALS_DIRECTORY")
+    if not directory or info.st_uid != 0 or stat.S_IMODE(info.st_mode) != 0o440:
+        return False
+    container = Path(directory).resolve()
+    if path.resolve().parent != container:
+        return False
+    owner = container.stat()
+    return owner.st_uid == 0 and not owner.st_mode & 0o027
+
+
 def secret(path: Path) -> str:
-    if os.name == "posix" and path.stat().st_mode & 0o077:
-        raise ValueError("secret_file_permissions")
+    if os.name == "posix":
+        info = path.stat()
+        if info.st_mode & 0o077 and not _systemd_credential(path, info):
+            raise ValueError("secret_file_permissions")
     value = path.read_text(encoding="utf-8").strip()
     if not value or any(ch.isspace() for ch in value):
         raise ValueError("invalid_secret_file")
