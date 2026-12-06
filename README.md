@@ -19,3 +19,4 @@ uv run wechat-service serve
 - [通知 API](docs/api.md)
 - [部署、凭据和真实推送验收](docs/deployment.md)
 - [安全边界](docs/security.md)
+- [验收记录](docs/verification.md)
