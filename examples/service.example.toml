@@ -1,0 +1,18 @@
+listen = "127.0.0.1"
+port = 8765
+send_interval = 2
+message_chars = 1000
+
+[clients.ops]
+key_file = "ops.key"
+permissions = ["status", "submit", "read"]
+rate_per_minute = 30
+
+# Enable these settings after provisioning the API key file and model.
+# [ai]
+# base_url = "https://api.deepseek.com"
+# key_file = "deepseek.key"
+# models = ["<configured-model>"]
+# stream = false
+# daily_tokens = 40000
+# max_tokens = 2048

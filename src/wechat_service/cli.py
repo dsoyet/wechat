@@ -14,6 +14,7 @@ from filelock import FileLock, Timeout
 from .api import create_app
 from .config import load, secret
 from .ilink import ILink, ProtocolError
+from .llm import OpenAICompatible
 from .service import Service
 from .store import Store
 
@@ -45,7 +46,7 @@ async def run_network(args, config, store):
             store.bind(bound)
             print_json({"state": "bound"})
         else:
-            provider = None
+            provider = OpenAICompatible(http, config.ai) if config.ai else None
             service = Service(config, store, adapter, provider)
             server = uvicorn.Server(uvicorn.Config(create_app(service), host=config.listen, port=config.port,
                                                   access_log=False, timeout_graceful_shutdown=10))
