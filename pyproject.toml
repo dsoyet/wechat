@@ -1,0 +1,22 @@
+[project]
+name = "wechat-service"
+version = "0.1.0"
+description = "Headless WeChat iLink notifications and chat service"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115", "httpx>=0.28,<1", "pydantic>=2.10,<3",
+    "uvicorn>=0.34", "platformdirs>=4.3,<5", "qrcode>=8,<9", "filelock>=3.16",
+]
+
+[project.scripts]
+wechat-service = "wechat_service.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.11"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+target-version = "py312"
